@@ -227,7 +227,7 @@ def per_block_processing.verify_exit.error
   per_block_processing.errors.BlockOperationError.invalid reason
 
 /-- [state_processing::per_block_processing::verify_exit::verify_exit_validator_checks]:
-    Source: 'consensus/state_processing/src/per_block_processing/verify_exit.rs', lines 66:0-111:1
+    Source: 'consensus/state_processing/src/per_block_processing/verify_exit.rs', lines 67:0-112:1
     Visibility: public -/
 def per_block_processing.verify_exit.verify_exit_validator_checks
   (validator : Option types.validator.validator.Validator)
@@ -305,7 +305,7 @@ def per_block_processing.verify_exit.verify_exit_validator_checks
       ok (core.result.Result.Err boe)
 
 /-- [state_processing::per_block_processing::verify_exit::verify_exit_pending_balance]:
-    Source: 'consensus/state_processing/src/per_block_processing/verify_exit.rs', lines 120:0-132:1
+    Source: 'consensus/state_processing/src/per_block_processing/verify_exit.rs', lines 121:0-133:1
     Visibility: public -/
 def per_block_processing.verify_exit.verify_exit_pending_balance
   (validator_index : Std.U64) (pending_balance_to_withdraw : Option Std.U64) :
@@ -335,10 +335,9 @@ def per_block_processing.verify_proposer_slashing.error
   per_block_processing.errors.BlockOperationError.invalid reason
 
 /-- [state_processing::per_block_processing::verify_proposer_slashing::verify_proposer_is_slashable]:
-    Source: 'consensus/state_processing/src/per_block_processing/verify_proposer_slashing.rs', lines 67:0-82:1
+    Source: 'consensus/state_processing/src/per_block_processing/verify_proposer_slashing.rs', lines 68:0-83:1
     Visibility: public -/
-def
-  per_block_processing.verify_proposer_slashing.verify_proposer_is_slashable
+def per_block_processing.verify_proposer_slashing.verify_proposer_is_slashable
   (proposer : Option types.validator.validator.Validator)
   (proposer_index : Std.U64) (current_epoch : types.core.slot_epoch.Epoch) :
   Result (core.result.Result Unit

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerate the Lean translation of the `verify_exit` and `verify_proposer_slashing` cores of the
-# `state_processing` crate.
+# Regenerate the Lean translation:
 #
 #   Rust --Charon--> LLBC --Aeneas--> StateProcessing/{Types,Funs}.lean
 #
@@ -10,38 +9,30 @@
 #   verify_exit_validator_checks, verify_exit_pending_balance,
 #   verify_proposer_is_slashable
 #
-# Uses the `aeneas` and `charon` binaries of the Aeneas release below, the release whose commit
-# `lakefile.toml` pins for the Lean library. They are downloaded to `../deps/aeneas` on the first
-# run. To use another copy, point `AENEAS_DIR` at an unpacked release.
+# Uses the `aeneas` and `charon` binaries of the Aeneas release that the Lean library is pinned to
+# in `lakefile.toml`, and downloads them to `../deps` when they are not there. Run `lake build`
+# once before this script: it reads the release from Lake's checkout of Aeneas.
 set -euo pipefail
-
-AENEAS_RELEASE="nightly-2026.11.23-2e3d448"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas}"
 
-# Download and unpack the release for this platform, unless the binaries are there already.
-fetch_aeneas() {
-    if [[ -x "$AENEAS_DIR/aeneas" && -x "$AENEAS_DIR/charon" ]]; then
-        return
-    fi
-    local platform
+# The release is a tag on the commit that Lake checked out
+RELEASE="$(git -C "$HERE/.lake/packages/aeneas" tag --points-at HEAD | sort | tail -n 1)"
+AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas-$RELEASE}"
+
+if [[ ! -x "$AENEAS_DIR/aeneas" ]]; then
     case "$(uname -s)-$(uname -m)" in
-        Linux-x86_64) platform=linux-x86_64 ;;
-        Linux-aarch64) platform=linux-aarch64 ;;
-        Darwin-arm64) platform=macos-aarch64 ;;
-        *)
-            echo "No Aeneas release for $(uname -s)-$(uname -m)." >&2
-            exit 1
-            ;;
+        Linux-x86_64) PLATFORM=linux-x86_64 ;;
+        Linux-aarch64) PLATFORM=linux-aarch64 ;;
+        Darwin-arm64) PLATFORM=macos-aarch64 ;;
+        *) echo "No Aeneas release for $(uname -s)-$(uname -m)." >&2; exit 1 ;;
     esac
-    echo "Downloading Aeneas $AENEAS_RELEASE ($platform) to $AENEAS_DIR"
+    echo "Downloading Aeneas $RELEASE ($PLATFORM) to $AENEAS_DIR"
     mkdir -p "$AENEAS_DIR"
-    curl -fL "https://github.com/AeneasVerif/aeneas/releases/download/$AENEAS_RELEASE/aeneas-$platform.tar.gz" \
+    curl -fL "https://github.com/AeneasVerif/aeneas/releases/download/$RELEASE/aeneas-$PLATFORM.tar.gz" \
         | tar -xz -C "$AENEAS_DIR"
-}
-fetch_aeneas
+fi
 
 mkdir -p "$HERE/.lake"
 
@@ -65,7 +56,7 @@ run_charon() {
     shift 2
     (
         cd "$REPO/$crate_dir"
-        CARGO_TARGET_DIR="${CHARON_TARGET_DIR:-$REPO/target/charon-9e193f03}" \
+        CARGO_TARGET_DIR="${CHARON_TARGET_DIR:-$REPO/target/charon}" \
         CARGO_RESOLVER_FEATURE_UNIFICATION=workspace \
             "$AENEAS_DIR/charon" cargo \
             --preset=aeneas \

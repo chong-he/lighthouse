@@ -1,9 +1,9 @@
 name = "operation_pool_proofs"
 defaultTargets = ["StateProcessing"]
 
-# The Lean library of Aeneas, at the commit of the release `nightly-2026.11.23-2e3d448`
-# (Lean v4.36.0). Lake fetches it. `extract.sh` uses the binaries of the same release.
-# Similar to using dependencies in Rust
+# The Lean library of Aeneas. Lake fetches it. `rev` is the one place the Aeneas version is set:
+# `extract.sh` uses the binaries of the release built from the commit Lake checked out. After
+# changing it, run `lake update aeneas`.
 [[require]]
 name = "aeneas"
 git = "https://github.com/AeneasVerif/aeneas"

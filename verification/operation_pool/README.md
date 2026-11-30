@@ -66,10 +66,10 @@ lake build           # checks the generated code and the proofs
 ```
 
 Nothing has to be installed by hand besides Lean ([elan](https://github.com/leanprover/elan)).
-`lakefile.toml` pins the Lean library of Aeneas to commit `2e3d4488` of
-[AeneasVerif/aeneas](https://github.com/AeneasVerif/aeneas), on Lean v4.36.0, and Lake fetches
-it. Aeneas publishes a prebuilt copy of the library for Linux (x86_64, aarch64) and macOS
-(aarch64), which Lake downloads; elsewhere it compiles the library on the first build.
+`lakefile.toml` pins the Lean library of
+[Aeneas](https://github.com/AeneasVerif/aeneas) to a commit, and Lake fetches it. Aeneas
+publishes a prebuilt copy of the library for Linux (x86_64, aarch64) and macOS (aarch64), which
+Lake downloads; elsewhere it compiles the library on the first build.
 
 To check one file, `lake env lean StateProcessing/VerifyExit.lean` takes a few seconds once its
 imports are built.
@@ -80,11 +80,24 @@ imports are built.
 ./extract.sh         # Rust -> LLBC -> StateProcessing/{Types,Funs}.lean
 ```
 
-This is needed after a change to the extracted Rust, and not to check the proofs. The script
-uses the `aeneas` and `charon` binaries of the release `nightly-2026.11.23-2e3d448`, which is
-built from the commit above. On its first run it downloads the release to `../deps/aeneas`,
-which Git ignores. Aeneas has no stable releases: a nightly is pinned, and moving to another one
-means changing it in `lakefile.toml` and in `extract.sh` together.
+This is needed after a change to the extracted Rust, and not to check the proofs. Run
+`lake build` once before it. The script uses the `aeneas` and `charon` binaries of the Aeneas
+release that Lake checked out, and downloads them to `../deps`, which Git ignores, when they are
+not there.
+
+## Moving to another Aeneas
+
+Aeneas has no stable releases: one nightly build is pinned. The `rev` of the `aeneas`
+requirement in `lakefile.toml` is the one place the version is set.
+
+```sh
+# 1. set `rev` in lakefile.toml to a commit that has a release
+lake update aeneas   # 2. rewrites lake-manifest.json and checks that commit out
+./extract.sh         # 3. fetches the binaries of that release and regenerates the Lean
+lake build           # 4. shows what the new translation breaks in the proofs
+```
+
+`lean-toolchain` has to name the version of Lean that Aeneas commit is on.
 
 `extract.sh` also writes `StateProcessing/TypesExternal_Template.lean`, which lists the external
 types that `TypesExternal.lean` has to provide. Git ignores it.
