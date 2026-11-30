@@ -62,14 +62,14 @@ extract.sh                    regenerates the generated files
 
 The Aeneas release sits under `../deps`, which Git ignores. This repository does not hold it.
 
-`aeneas-release-2e3d448/` is the release `nightly-2026.11.23-2e3d448`, on Lean v4.36.0, unpacked
-from `aeneas-linux-x86_64.tar.gz`. It bundles the `aeneas` and `charon` binaries and the Lean
+`aeneas/` is the release `nightly-2026.11.23-2e3d448`, on Lean v4.36.0, unpacked from
+`aeneas-linux-x86_64.tar.gz`. It bundles the `aeneas` and `charon` binaries and the Lean
 library. From this directory:
 
 ```sh
-mkdir -p ../deps/aeneas-release-2e3d448
+mkdir -p ../deps/aeneas
 curl -L https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.11.23-2e3d448/aeneas-linux-x86_64.tar.gz \
-  | tar -xz -C ../deps/aeneas-release-2e3d448
+  | tar -xz -C ../deps/aeneas
 ```
 
 ## Regenerating and checking

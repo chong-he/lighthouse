@@ -6,7 +6,7 @@
    "name": "aeneas",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "../deps/aeneas-release-2e3d448/backends/lean",
+   "dir": "../deps/aeneas/backends/lean",
    "copy": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover-community/mathlib4",

@@ -16,7 +16,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas-release-2e3d448}"
+AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas}"
 
 mkdir -p "$HERE/.lake"
 
