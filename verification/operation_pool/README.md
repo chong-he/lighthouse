@@ -11,17 +11,17 @@ pool packs into a block are valid. The directory is named for that proof.
 
 | Rust function | Theorem | Statement |
 |---|---|---|
-| `verify_exit_validator_checks` | `verify_exit_validator_checks_ok_iff` | Returns `Ok` exactly when the validator exists and its record passes `ExitChecks` |
-| `verify_exit_pending_balance` | `verify_exit_pending_balance_ok_iff` | Returns `Ok` exactly when the pending balance, if one was computed, is zero |
-| `verify_proposer_is_slashable` | `verify_proposer_is_slashable_ok_iff` | Returns `Ok` exactly when the proposer exists and its record passes `SlashableChecks` |
+| `verify_exit_validator_checks` | `verify_exit_validator_checks_eq` | `Ok`, or the error of the first check that fails: `ValidatorUnknown`, `NotActive`, `AlreadyExited`, `FutureEpoch`, an arithmetic overflow, `TooYoungToExit` |
+| `verify_exit_pending_balance` | `verify_exit_pending_balance_eq` | `Ok` when no pending balance was computed or it is zero, and `PendingWithdrawalInQueue` otherwise |
+| `verify_proposer_is_slashable` | `verify_proposer_is_slashable_eq` | `ProposerUnknown` when there is no proposer record, `Ok` when the record is slashable, and `ProposerNotSlashable` otherwise |
 
-Each theorem gives the value the function returns, so none of the three can panic.
+Each theorem is an equation: the function, on any input, returns this value. So none of the
+three can panic, and the theorem fixes the error it returns and the order of its checks, not
+only when it returns `Ok`.
 
-`ExitChecks` (`StateProcessing/VerifyExit.lean`) and `SlashableChecks`
-(`StateProcessing/VerifyProposerSlashing.lean`) list the conditions, as comparisons of natural
-numbers: the validator is active, has not initiated an exit, has been active for the shard
-committee period, and so on. The sum `activation_epoch + shard_committee_period` does not wrap:
-the function returns an arithmetic error when it would overflow.
+The conditions are comparisons of natural numbers. The sum
+`activation_epoch + shard_committee_period` does not wrap: the function returns an arithmetic
+error when it would overflow.
 
 ## The Rust that is extracted
 
