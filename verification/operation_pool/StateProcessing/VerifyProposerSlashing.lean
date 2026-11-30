@@ -67,12 +67,17 @@ theorem verify_proposer_is_slashable_ok_iff (proposer : Option Validator)
       · simp only [reduceCtorEq, false_iff]
         exact fun hc => h ⟨hc.not_slashed, hc.active_from, hc.not_withdrawable⟩
 
-/-- What `verify_proposer_is_slashable` returns, for every input. -/
+/-- A theorem to formally verify the function `verify_proposer_is_slashable` for every input. -/
 theorem verify_proposer_is_slashable_eq (proposer : Option Validator) (proposerIndex : U64)
     (currentEpoch : Epoch) :
+    -- verify_proposer_is_slashable completes without panicking (could be Ok or Err) for all inputs
     verify_proposer_is_slashable proposer proposerIndex currentEpoch = ok
       (match proposer with
+      -- no proposer is supplied: the result is Err(ProposerUnknown)
       | none => .Err (.Invalid (.ProposerUnknown proposerIndex))
+      -- a proposer (of type Option Validator) is supplied, let's call the validator v
+      -- if v satisfies the three conditions, then v is slashable, and the function return Ok(())
+      -- else, verify_proposer_is_slashable returns: ProposerNotSlashable
       | some v =>
         if v.slashed = false ∧ v.activation_epoch.val ≤ currentEpoch.val ∧
             currentEpoch.val < v.withdrawable_epoch.val
