@@ -1,0 +1,89 @@
+# The `verify_exit` and `verify_proposer_slashing` cores: proved in Lean
+
+Machine-checked statements, in Lean 4, of what three functions of `state_processing` compute.
+The Rust is translated to Lean by [Charon](https://github.com/AeneasVerif/charon) and
+[Aeneas](https://github.com/AeneasVerif/aeneas), and the theorems are about the translation.
+
+This is the first part of a larger proof, that the slashings and voluntary exits the operation
+pool packs into a block are valid. The directory is named for that proof.
+
+## What is proved
+
+| Rust function | Theorem | Statement |
+|---|---|---|
+| `verify_exit_validator_checks` | `verify_exit_validator_checks_ok_iff` | Returns `Ok` exactly when the validator exists and its record passes `ExitChecks` |
+| `verify_exit_pending_balance` | `verify_exit_pending_balance_ok_iff` | Returns `Ok` exactly when the pending balance, if one was computed, is zero |
+| `verify_proposer_slashing_validator_checks` | `verify_proposer_slashing_validator_checks_ok_iff` | Returns `Ok` exactly when the proposer exists and its record passes `SlashableChecks` |
+
+Each theorem gives the value the function returns, so none of the three can panic.
+
+`ExitChecks` (`StateProcessing/VerifyExit.lean`) and `SlashableChecks`
+(`StateProcessing/VerifyProposerSlashing.lean`) list the conditions, as comparisons of natural
+numbers: the validator is active, has not initiated an exit, has been active for the shard
+committee period, and so on. The sum `activation_epoch + shard_committee_period` does not wrap:
+the function returns an arithmetic error when it would overflow.
+
+## The Rust that is extracted
+
+`verify_exit` and `verify_proposer_slashing` read `BeaconState<E>`, and Aeneas does not translate
+code that is generic over `EthSpec`. The checks they make on the validator's record moved to the
+three functions above, which take the record and the values they compare it with. `verify_exit`
+and `verify_proposer_slashing` call them, in the order the checks ran before, so they accept and
+reject what they did before.
+
+`Validator::is_active_at`, `Validator::is_slashable_at` and `Epoch::safe_add` are extracted with
+the functions that call them.
+
+## What is trusted
+
+- Charon, Aeneas and the Lean kernel.
+- The opaque external types of `ExternalTypes.lean` and `StateProcessing/TypesExternal.lean`:
+  public key bytes, and the payloads of error variants that the extracted functions never build.
+  Each is an uninterpreted type, and nothing is assumed about it.
+
+The theorems say nothing yet about `verify_exit` or `verify_proposer_slashing` themselves, which
+are not extracted. That they pass the state's values to the three functions is read from the
+Rust.
+
+## Layout
+
+```
+ExternalTypes.lean            opaque types that extracted crates share
+StateProcessing/
+  Types.lean                  generated: the Rust types
+  Funs.lean                   generated: the Rust functions
+  TypesExternal.lean          hand-written: opaque external types
+  VerifyExit.lean             proof: the `verify_exit` cores
+  VerifyProposerSlashing.lean proof: the `verify_proposer_slashing` core
+extract.sh                    regenerates the generated files
+```
+
+## Dependencies
+
+The Aeneas release sits under `../deps`, which Git ignores. This repository does not hold it.
+
+`aeneas-release-2e3d448/` is the release `nightly-2026.11.23-2e3d448`, on Lean v4.36.0, unpacked
+from `aeneas-linux-x86_64.tar.gz`. It bundles the `aeneas` and `charon` binaries and the Lean
+library. From this directory:
+
+```sh
+mkdir -p ../deps/aeneas-release-2e3d448
+curl -L https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.11.23-2e3d448/aeneas-linux-x86_64.tar.gz \
+  | tar -xz -C ../deps/aeneas-release-2e3d448
+```
+
+## Regenerating and checking
+
+```sh
+./extract.sh       # Rust -> LLBC -> StateProcessing/{Types,Funs}.lean
+lake build         # checks the generated code and the proofs
+```
+
+The first build needs the Mathlib cache: `lake exe cache get`. To check one file,
+`lake env lean StateProcessing/VerifyExit.lean` takes a few seconds once its imports are built.
+
+`extract.sh` also writes `StateProcessing/TypesExternal_Template.lean`, which lists the external
+types that `TypesExternal.lean` has to provide. Git ignores it.
+
+Change one of the three Rust functions, run `./extract.sh`, and `lake build` fails until the
+theorems are true of the new code. A change that is not followed by `./extract.sh` is not seen.

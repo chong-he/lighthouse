@@ -1,0 +1,3 @@
+.lake/
+# Written by Aeneas on each run of `extract.sh`: what the hand-written external files provide.
+*_Template.lean
