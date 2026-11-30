@@ -43,7 +43,12 @@ structure SlashableChecks (v : Validator) (currentEpoch : Epoch) : Prop where
 proposer exists and its record passes `SlashableChecks`. -/
 theorem verify_proposer_is_slashable_ok_iff (proposer : Option Validator)
     (proposerIndex : U64) (currentEpoch : Epoch) :
+    -- The claim: there is a result r such that:
+    -- verify_proposer_is_slashable completes without panicking and the result is r; And
     ∃ r, verify_proposer_is_slashable proposer proposerIndex currentEpoch = ok r ∧
+    -- the result r is Ok() (in Rust) if and only if
+    -- the proposer exists, let's call it v
+    -- the proposer v passes the SlashableChecks conditions
       (r = core.result.Result.Ok () ↔ ∃ v, proposer = some v ∧ SlashableChecks v currentEpoch) := by
   cases proposer with
   | none =>
@@ -61,5 +66,23 @@ theorem verify_proposer_is_slashable_ok_iff (proposer : Option Validator)
       · simp [h, BlockOperationError.invalid]
       · simp only [reduceCtorEq, false_iff]
         exact fun hc => h ⟨hc.not_slashed, hc.active_from, hc.not_withdrawable⟩
+
+/-- What `verify_proposer_is_slashable` returns, for every input. -/
+theorem verify_proposer_is_slashable_eq (proposer : Option Validator) (proposerIndex : U64)
+    (currentEpoch : Epoch) :
+    verify_proposer_is_slashable proposer proposerIndex currentEpoch = ok
+      (match proposer with
+      | none => .Err (.Invalid (.ProposerUnknown proposerIndex))
+      | some v =>
+        if v.slashed = false ∧ v.activation_epoch.val ≤ currentEpoch.val ∧
+            currentEpoch.val < v.withdrawable_epoch.val
+        then .Ok ()
+        else .Err (.Invalid (.ProposerNotSlashable proposerIndex))) := by
+  cases proposer with
+  | none => simp [verify_proposer_is_slashable, error, BlockOperationError.invalid]
+  | some v =>
+    simp only [verify_proposer_is_slashable, is_slashable_at_eq]
+    by_cases h : v.slashed = false ∧ v.activation_epoch.val ≤ currentEpoch.val ∧
+        currentEpoch.val < v.withdrawable_epoch.val <;> simp [h, BlockOperationError.invalid]
 
 end state_processing
