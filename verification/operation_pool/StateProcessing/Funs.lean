@@ -334,11 +334,11 @@ def per_block_processing.verify_proposer_slashing.error
   := do
   per_block_processing.errors.BlockOperationError.invalid reason
 
-/-- [state_processing::per_block_processing::verify_proposer_slashing::verify_proposer_slashing_validator_checks]:
+/-- [state_processing::per_block_processing::verify_proposer_slashing::verify_proposer_is_slashable]:
     Source: 'consensus/state_processing/src/per_block_processing/verify_proposer_slashing.rs', lines 67:0-82:1
     Visibility: public -/
 def
-  per_block_processing.verify_proposer_slashing.verify_proposer_slashing_validator_checks
+  per_block_processing.verify_proposer_slashing.verify_proposer_is_slashable
   (proposer : Option types.validator.validator.Validator)
   (proposer_index : Std.U64) (current_epoch : types.core.slot_epoch.Epoch) :
   Result (core.result.Result Unit

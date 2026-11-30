@@ -13,7 +13,7 @@ pool packs into a block are valid. The directory is named for that proof.
 |---|---|---|
 | `verify_exit_validator_checks` | `verify_exit_validator_checks_ok_iff` | Returns `Ok` exactly when the validator exists and its record passes `ExitChecks` |
 | `verify_exit_pending_balance` | `verify_exit_pending_balance_ok_iff` | Returns `Ok` exactly when the pending balance, if one was computed, is zero |
-| `verify_proposer_slashing_validator_checks` | `verify_proposer_slashing_validator_checks_ok_iff` | Returns `Ok` exactly when the proposer exists and its record passes `SlashableChecks` |
+| `verify_proposer_is_slashable` | `verify_proposer_is_slashable_ok_iff` | Returns `Ok` exactly when the proposer exists and its record passes `SlashableChecks` |
 
 Each theorem gives the value the function returns, so none of the three can panic.
 

@@ -40,7 +40,7 @@ pub fn verify_proposer_slashing<E: EthSpec>(
     verify!(header_1 != header_2, Invalid::ProposalsIdentical);
 
     // Check proposer is slashable
-    verify_proposer_slashing_validator_checks(
+    verify_proposer_is_slashable(
         state.validators().get(header_1.proposer_index as usize),
         header_1.proposer_index,
         state.current_epoch(),
@@ -65,7 +65,7 @@ pub fn verify_proposer_slashing<E: EthSpec>(
 /// This function does not contain `EthSpec` so that it can be extracted with Aeneas
 /// The content of this function can be formally verified with Lean
 /// verify_proposer_slashing is generic over EthSpec and can't be extracted
-pub fn verify_proposer_slashing_validator_checks(
+pub fn verify_proposer_is_slashable(
     proposer: Option<&Validator>,
     proposer_index: u64,
     current_epoch: Epoch,

@@ -5,7 +5,7 @@ import StateProcessing.VerifyExit
 
 `verify_proposer_slashing` in
 `consensus/state_processing/src/per_block_processing/verify_proposer_slashing.rs` delegates the
-check that reads the proposer's record to `verify_proposer_slashing_validator_checks`, which is
+check that reads the proposer's record to `verify_proposer_is_slashable`, which is
 free of `EthSpec`. This file states what that function computes.
 
 It returns `Ok` exactly when the proposer exists and its record passes `SlashableChecks`. It
@@ -39,18 +39,18 @@ structure SlashableChecks (v : Validator) (currentEpoch : Epoch) : Prop where
   /-- The validator's withdrawable epoch has not been reached. -/
   not_withdrawable : currentEpoch.val < v.withdrawable_epoch.val
 
-/-- `verify_proposer_slashing_validator_checks` never panics, and returns `Ok` exactly when the
+/-- `verify_proposer_is_slashable` never panics, and returns `Ok` exactly when the
 proposer exists and its record passes `SlashableChecks`. -/
-theorem verify_proposer_slashing_validator_checks_ok_iff (proposer : Option Validator)
+theorem verify_proposer_is_slashable_ok_iff (proposer : Option Validator)
     (proposerIndex : U64) (currentEpoch : Epoch) :
-    ∃ r, verify_proposer_slashing_validator_checks proposer proposerIndex currentEpoch = ok r ∧
+    ∃ r, verify_proposer_is_slashable proposer proposerIndex currentEpoch = ok r ∧
       (r = core.result.Result.Ok () ↔ ∃ v, proposer = some v ∧ SlashableChecks v currentEpoch) := by
   cases proposer with
   | none =>
     refine ⟨.Err (.Invalid (.ProposerUnknown proposerIndex)), ?_, by simp⟩
-    simp [verify_proposer_slashing_validator_checks, error, BlockOperationError.invalid]
+    simp [verify_proposer_is_slashable, error, BlockOperationError.invalid]
   | some v =>
-    simp only [verify_proposer_slashing_validator_checks, is_slashable_at_eq, Option.some.injEq,
+    simp only [verify_proposer_is_slashable, is_slashable_at_eq, Option.some.injEq,
       exists_eq_left']
     by_cases h : v.slashed = false ∧ v.activation_epoch.val ≤ currentEpoch.val ∧
         currentEpoch.val < v.withdrawable_epoch.val

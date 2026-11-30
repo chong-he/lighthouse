@@ -8,7 +8,7 @@
 # The functions extracted:
 #
 #   verify_exit_validator_checks, verify_exit_pending_balance,
-#   verify_proposer_slashing_validator_checks
+#   verify_proposer_is_slashable
 #
 # Requires the Aeneas release for commit 2e3d4488 (Lean v4.36.0), which bundles the `aeneas` and
 # `charon` binaries and the Lean library. Point `AENEAS_DIR` at the unpacked release.
@@ -72,7 +72,7 @@ VERIFY_PROPOSER_SLASHING='crate::per_block_processing::verify_proposer_slashing'
 run_charon consensus/state_processing "$HERE/.lake/state_processing.llbc" \
     --start-from "$VERIFY_EXIT::verify_exit_validator_checks" \
     --start-from "$VERIFY_EXIT::verify_exit_pending_balance" \
-    --start-from "$VERIFY_PROPOSER_SLASHING::verify_proposer_slashing_validator_checks" \
+    --start-from "$VERIFY_PROPOSER_SLASHING::verify_proposer_is_slashable" \
     --include "$VERIFY_EXIT" \
     --include "$VERIFY_PROPOSER_SLASHING" \
     --include 'crate::per_block_processing::errors' \
