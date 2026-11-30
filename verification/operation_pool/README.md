@@ -58,29 +58,33 @@ StateProcessing/
 extract.sh                    regenerates the generated files
 ```
 
-## Dependencies
-
-The Aeneas release sits under `../deps`, which Git ignores. This repository does not hold it.
-
-`aeneas/` is the release `nightly-2026.11.23-2e3d448`, on Lean v4.36.0, unpacked from
-`aeneas-linux-x86_64.tar.gz`. It bundles the `aeneas` and `charon` binaries and the Lean
-library. From this directory:
+## Checking the proofs
 
 ```sh
-mkdir -p ../deps/aeneas
-curl -L https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.11.23-2e3d448/aeneas-linux-x86_64.tar.gz \
-  | tar -xz -C ../deps/aeneas
+lake exe cache get   # first time only: downloads the prebuilt Mathlib
+lake build           # checks the generated code and the proofs
 ```
 
-## Regenerating and checking
+Nothing has to be installed by hand besides Lean ([elan](https://github.com/leanprover/elan)).
+`lakefile.toml` pins the Lean library of Aeneas to commit `2e3d4488` of
+[AeneasVerif/aeneas](https://github.com/AeneasVerif/aeneas), on Lean v4.36.0, and Lake fetches
+it. Aeneas publishes a prebuilt copy of the library for Linux (x86_64, aarch64) and macOS
+(aarch64), which Lake downloads; elsewhere it compiles the library on the first build.
+
+To check one file, `lake env lean StateProcessing/VerifyExit.lean` takes a few seconds once its
+imports are built.
+
+## Regenerating the Lean from the Rust
 
 ```sh
-./extract.sh       # Rust -> LLBC -> StateProcessing/{Types,Funs}.lean
-lake build         # checks the generated code and the proofs
+./extract.sh         # Rust -> LLBC -> StateProcessing/{Types,Funs}.lean
 ```
 
-The first build needs the Mathlib cache: `lake exe cache get`. To check one file,
-`lake env lean StateProcessing/VerifyExit.lean` takes a few seconds once its imports are built.
+This is needed after a change to the extracted Rust, and not to check the proofs. The script
+uses the `aeneas` and `charon` binaries of the release `nightly-2026.11.23-2e3d448`, which is
+built from the commit above. On its first run it downloads the release to `../deps/aeneas`,
+which Git ignores. Aeneas has no stable releases: a nightly is pinned, and moving to another one
+means changing it in `lakefile.toml` and in `extract.sh` together.
 
 `extract.sh` also writes `StateProcessing/TypesExternal_Template.lean`, which lists the external
 types that `TypesExternal.lean` has to provide. Git ignores it.

@@ -10,13 +10,38 @@
 #   verify_exit_validator_checks, verify_exit_pending_balance,
 #   verify_proposer_is_slashable
 #
-# Requires the Aeneas release for commit 2e3d4488 (Lean v4.36.0), which bundles the `aeneas` and
-# `charon` binaries and the Lean library. Point `AENEAS_DIR` at the unpacked release.
+# Uses the `aeneas` and `charon` binaries of the Aeneas release below, the release whose commit
+# `lakefile.toml` pins for the Lean library. They are downloaded to `../deps/aeneas` on the first
+# run. To use another copy, point `AENEAS_DIR` at an unpacked release.
 set -euo pipefail
+
+AENEAS_RELEASE="nightly-2026.11.23-2e3d448"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas}"
+
+# Download and unpack the release for this platform, unless the binaries are there already.
+fetch_aeneas() {
+    if [[ -x "$AENEAS_DIR/aeneas" && -x "$AENEAS_DIR/charon" ]]; then
+        return
+    fi
+    local platform
+    case "$(uname -s)-$(uname -m)" in
+        Linux-x86_64) platform=linux-x86_64 ;;
+        Linux-aarch64) platform=linux-aarch64 ;;
+        Darwin-arm64) platform=macos-aarch64 ;;
+        *)
+            echo "No Aeneas release for $(uname -s)-$(uname -m)." >&2
+            exit 1
+            ;;
+    esac
+    echo "Downloading Aeneas $AENEAS_RELEASE ($platform) to $AENEAS_DIR"
+    mkdir -p "$AENEAS_DIR"
+    curl -fL "https://github.com/AeneasVerif/aeneas/releases/download/$AENEAS_RELEASE/aeneas-$platform.tar.gz" \
+        | tar -xz -C "$AENEAS_DIR"
+}
+fetch_aeneas
 
 mkdir -p "$HERE/.lake"
 

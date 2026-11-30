@@ -1,10 +1,13 @@
 name = "operation_pool_proofs"
 defaultTargets = ["StateProcessing"]
 
-# The Aeneas release `nightly-2026.11.23-2e3d448` (Lean v4.36.0), unpacked as `../deps/aeneas`.
+# The Lean library of Aeneas, at the commit of the release `nightly-2026.11.23-2e3d448`
+# (Lean v4.36.0). Lake fetches it. `extract.sh` uses the binaries of the same release.
 [[require]]
 name = "aeneas"
-path = "../deps/aeneas/backends/lean"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "2e3d4488280bb8a95411db81019a7854a784861f"
+subDir = "backends/lean"
 
 # Every library sets `autoImplicit = false`: a name that does not resolve is an error, not a new
 # variable.
