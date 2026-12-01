@@ -8,8 +8,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 
-# 1. What to extract.
-#
+# Update the translated function in Lean if the Rust function changes
 # `--start-from`: the functions to translate. `--include`: what they use that is translated too.
 # The rest of the crate stays opaque, and nothing generic over `EthSpec` is reachable from the
 # three functions. `--opaque`: types that the included code names and that stay opaque.
@@ -31,9 +30,7 @@ SELECTION=(
     --opaque 'ssz::BitfieldError'
 )
 
-# 2. The `aeneas` and `charon` binaries, downloaded to `../deps` when they are not there.
-#
-# They are those of the Aeneas release that `lakefile.toml` names for the Lean library.
+# Download Aeneas by reading the `lakefile.toml` file for the version
 RELEASE="$(sed -n 's/^rev = "\(nightly-[^"]*\)"$/\1/p' "$HERE/lakefile.toml")"
 AENEAS_DIR="${AENEAS_DIR:-$HERE/../deps/aeneas-$RELEASE}"
 if [[ ! -x "$AENEAS_DIR/aeneas" ]]; then
@@ -49,12 +46,7 @@ if [[ ! -x "$AENEAS_DIR/aeneas" ]]; then
         | tar -xz -C "$AENEAS_DIR"
 fi
 
-# 3. Charon: Rust to LLBC.
-#
-# Charon builds with its own Rust nightly, so it gets its own target directory. The crate does
-# not build on its own, because a dependency uses items behind features that only other members
-# of the workspace enable: the two feature-unification settings make Cargo resolve features as a
-# build of the whole workspace does. `--sysroot default`: no standard library body is translated.
+# Charon: Rust to LLBC.
 LLBC="$HERE/.lake/state_processing.llbc"
 mkdir -p "$HERE/.lake"
 (
@@ -70,8 +62,7 @@ mkdir -p "$HERE/.lake"
         -- --lib -Zfeature-unification
 )
 
-# 4. Aeneas: LLBC to Lean.
-#
+# Aeneas: LLBC to Lean.
 # `-loops-to-rec`: loops become recursive functions, the form proofs unfold.
 # `-use-lean-modules false`: plain files, so the hand-written `TypesExternal.lean` can import them.
 "$AENEAS_DIR/aeneas" -backend lean "$LLBC" \
