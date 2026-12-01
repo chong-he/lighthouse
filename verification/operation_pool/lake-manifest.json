@@ -8,7 +8,7 @@
    "rev": "2e3d4488280bb8a95411db81019a7854a784861f",
    "name": "aeneas",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "2e3d4488280bb8a95411db81019a7854a784861f",
+   "inputRev": "nightly-2026.11.23-2e3d448",
    "inherited": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover-community/mathlib4.git",

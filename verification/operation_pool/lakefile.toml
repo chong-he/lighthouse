@@ -1,24 +1,23 @@
 name = "operation_pool_proofs"
 defaultTargets = ["StateProcessing"]
 
-# The Lean library of Aeneas. Lake fetches it. `rev` is the one place the Aeneas version is set:
-# `extract.sh` uses the binaries of the release built from the commit Lake checked out. After
-# changing it, run `lake update aeneas`.
+# A name that does not resolve is an error, not a new variable.
+[leanOptions]
+autoImplicit = false
+
+# The Lean library of Aeneas, at a release.
+# `rev` is the only place the Aeneas version is set; `extract.sh` reads this file to download it. 
+# After updating a version, run `lake update aeneas`.
 [[require]]
 name = "aeneas"
 git = "https://github.com/AeneasVerif/aeneas"
-rev = "2e3d4488280bb8a95411db81019a7854a784861f"
+rev = "nightly-2026.11.23-2e3d448"
 subDir = "backends/lean"
-
-# Every library sets `autoImplicit = false`: a name that does not resolve is an error, not a new
-# variable.
 
 # Opaque external types that extracted crates share.
 [[lean_lib]]
 name = "ExternalTypes"
-leanOptions = { autoImplicit = false }
 
 # The `verify_exit` and `verify_proposer_slashing` cores of the `state_processing` crate.
 [[lean_lib]]
 name = "StateProcessing"
-leanOptions = { autoImplicit = false }
